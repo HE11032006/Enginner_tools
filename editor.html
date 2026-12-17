@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Éditeur — Engineering Tools</title>
+  <link rel="icon" href="favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" sizes="32x32" href="icon-32.png">
+  <link rel="apple-touch-icon" href="icon-180.png">
+  <script>
+    (function () {
+      var t = localStorage.getItem('et-theme');
+      if (t !== 'light' && t !== 'dark') {
+        t = window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+      }
+      document.documentElement.setAttribute('data-theme', t);
+    })();
+  </script>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar">
+    <button id="theme-toggle" class="theme-toggle" type="button"
+            aria-label="Basculer entre le thème clair et le thème sombre"></button>
+  </header>
+
+  <main class="container">
+    <h1>Éditeur</h1>
+    <p class="subtitle">Modifie les données, puis exporte-les vers <code>data.js</code>. <a href="index.html" style="color:var(--fg)">← Retour au site</a></p>
+
+    <div class="editor-layout">
+      <div>
+        <section class="panel">
+          <h2>Ajouter une catégorie</h2>
+          <form id="form-cat">
+            <label class="field">Nom
+              <input id="cat-nom" required maxlength="60">
+            </label>
+            <label class="field">Colonnes occupées
+              <select id="cat-span"><option value="1">1</option><option value="2">2</option></select>
+            </label>
+            <button class="btn" type="submit">Ajouter la catégorie</button>
+          </form>
+        </section>
+
+        <section class="panel">
+          <h2>Ajouter un lien</h2>
+          <form id="form-lien">
+            <label class="field">Catégorie
+              <select id="lien-cat" required></select>
+            </label>
+            <label class="field">Nom
+              <input id="lien-nom" required maxlength="60">
+            </label>
+            <label class="field">URL
+              <input id="lien-url" type="url" placeholder="https://..." required>
+            </label>
+            <div class="field">
+              <label for="lien-icone">Icône : URL, chemin, ou lettre (vide = favicon automatique)</label>
+              <input id="lien-icone">
+              <div class="icone-upload">
+                <input id="lien-fichier" type="file" accept="image/*" aria-label="Joindre un fichier image comme icône">
+                <img id="apercu" class="apercu" alt="Aperçu de l'icône choisie" hidden>
+                <button id="retirer-fichier" class="btn small" type="button" hidden>Retirer le fichier</button>
+              </div>
+            </div>
+            <button class="btn" type="submit">Ajouter le lien</button>
+          </form>
+          <p id="msg" class="msg" role="status"></p>
+        </section>
+      </div>
+
+      <div>
+        <section class="panel">
+          <h2>Contenu actuel</h2>
+          <div id="liste"></div>
+        </section>
+      </div>
+    </div>
+
+    <section class="panel">
+      <h2>Export</h2>
+      <textarea id="export" readonly aria-label="Contenu exporté de data.js"></textarea>
+      <div class="actions">
+        <button class="btn" id="btn-copier" type="button">Copier data.js</button>
+        <button class="btn" id="btn-telecharger" type="button">Télécharger data.js</button>
+        <button class="btn" id="btn-json" type="button">Afficher en JSON</button>
+        <button class="btn danger" id="btn-reset" type="button">Réinitialiser</button>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    2026 — Fait par <a href="https://euloge.me" target="_blank" rel="noopener">Euloge HOUESSOU</a>
+  </footer>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script> <!-- ici : thème + fonction iconeEstImage -->
+  <script>
+    (function () {
+      var CLE = 'et-editor';
+      var copie = function (o) { return JSON.parse(JSON.stringify(o)); };
+      var $ = function (id) { return document.getElementById(id); };
+
+      // État : brouillon sauvegardé, sinon les données de data.js
+      var cats;
+      try { cats = JSON.parse(localStorage.getItem(CLE)); } catch (e) { cats = null; }
+      if (!Array.isArray(cats)) cats = copie(CATEGORIES);
+
+      var modeJson = false;
+      var iconeData = null;   // image jointe (data URL), prioritaire sur le champ texte
+
+      function sauver() { localStorage.setItem(CLE, JSON.stringify(cats)); }
+      function message(t) { $('msg').textContent = t; }
+
+      function texteExport() {
+        var json = JSON.stringify(cats, null, 2);
+        return modeJson ? json : 'const CATEGORIES = ' + json + ';\n';
+      }
+
+      // Pastille d'icône pour la liste : image, favicon automatique ou lettre
+      function pastille(l) {
+        var p = document.createElement('span');
+        p.className = 'icon';
+        var ic = (l.icon || '').trim();
+        var lettre = (ic && !iconeEstImage(ic) ? ic : l.name).charAt(0).toUpperCase();
+        var src = '';
+        if (iconeEstImage(ic)) {
+          src = ic;
+        } else if (!ic) {
+          try { src = 'https://www.google.com/s2/favicons?domain=' + new URL(l.url).hostname + '&sz=32'; }
+          catch (e) { /* URL invalide → lettre */ }
+        }
+        if (src) {
+          var i = document.createElement('img');
+          i.src = src; i.alt = '';
+          i.onerror = function () { i.remove(); p.textContent = lettre; };
+          p.appendChild(i);
+        } else {
+          p.textContent = lettre;
+        }
+        return p;
+      }
+
+      function bouton(texte, label, classe, action) {
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'btn small ' + (classe || '');
+        b.textContent = texte;
+        b.setAttribute('aria-label', label);
+        b.onclick = action;
+        return b;
+      }
+
+      // ----- Joindre une image comme icône -----
+      function viderFichier() {
+        iconeData = null;
+        $('lien-fichier').value = '';
+        $('apercu').hidden = true;
+        $('retirer-fichier').hidden = true;
+      }
+
+      $('lien-fichier').addEventListener('change', function () {
+        var f = this.files[0];
+        if (!f) return;
+        if (!/^image\//.test(f.type)) { message('Ce fichier n\'est pas une image.'); viderFichier(); return; }
+        var lecteur = new FileReader();
+        lecteur.onload = function () {
+          var img = new Image();
+          img.onload = function () {
+            // Réduction à 64 px max pour garder data.js léger
+            var w = img.naturalWidth || 64, h = img.naturalHeight || 64;
+            var k = Math.min(1, 64 / Math.max(w, h));
+            var c = document.createElement('canvas');
+            c.width = Math.max(1, Math.round(w * k));
+            c.height = Math.max(1, Math.round(h * k));
+            c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+            iconeData = c.toDataURL('image/png');
+            $('apercu').src = iconeData;
+            $('apercu').hidden = false;
+            $('retirer-fichier').hidden = false;
+            message('Image jointe.');
+          };
+          img.onerror = function () { message('Impossible de lire cette image.'); viderFichier(); };
+          img.src = lecteur.result;
+        };
+        lecteur.readAsDataURL(f);
+      });
+      $('retirer-fichier').onclick = viderFichier;
+
+      // ----- Affichage -----
+      function rendre() {
+        var sel = $('lien-cat'), courant = sel.value;
+        sel.textContent = '';
+        cats.forEach(function (c, i) {
+          var o = document.createElement('option');
+          o.value = i; o.textContent = c.name;
+          sel.appendChild(o);
+        });
+        if (courant && cats[courant]) sel.value = courant;
+
+        var zone = $('liste');
+        zone.textContent = '';
+        if (!cats.length) zone.textContent = 'Aucune catégorie.';
+
+        cats.forEach(function (c, i) {
+          var bloc = document.createElement('div');
+          bloc.className = 'edit-cat';
+
+          var tete = document.createElement('header');
+          var titre = document.createElement('strong');
+          titre.textContent = c.name + ' (' + (c.span === 2 ? 2 : 1) + ' col.)';
+          var btns = document.createElement('div');
+          btns.className = 'btns';
+          function deplacer(d) {
+            var j = i + d;
+            if (j < 0 || j >= cats.length) return;
+            var t = cats[i]; cats[i] = cats[j]; cats[j] = t;
+            sauver(); rendre();
+          }
+          btns.appendChild(bouton('↑', 'Monter la catégorie ' + c.name, '', function () { deplacer(-1); }));
+          btns.appendChild(bouton('↓', 'Descendre la catégorie ' + c.name, '', function () { deplacer(1); }));
+          btns.appendChild(bouton('Supprimer', 'Supprimer la catégorie ' + c.name, 'danger', function () {
+            if (confirm('Supprimer la catégorie « ' + c.name + ' » et ses liens ?')) {
+              cats.splice(i, 1); sauver(); rendre();
+            }
+          }));
+          tete.append(titre, btns);
+          bloc.appendChild(tete);
+
+          var ul = document.createElement('ul');
+          (c.links || []).forEach(function (l, j) {
+            var li = document.createElement('li');
+            var nom = document.createElement('span');
+            nom.className = 'nom';
+            var txt = document.createElement('span');
+            txt.textContent = l.name + ' — ' + l.url;
+            nom.append(pastille(l), txt);
+            li.append(nom, bouton('✕', 'Supprimer le lien ' + l.name, 'danger', function () {
+              c.links.splice(j, 1); sauver(); rendre();
+            }));
+            ul.appendChild(li);
+          });
+          bloc.appendChild(ul);
+          zone.appendChild(bloc);
+        });
+
+        $('export').value = texteExport();
+      }
+
+      // ----- Ajouter une catégorie -----
+      $('form-cat').addEventListener('submit', function (e) {
+        e.preventDefault();
+        var nom = $('cat-nom').value.trim();
+        if (!nom) return;
+        cats.push({ name: nom, span: Number($('cat-span').value), links: [] });
+        sauver(); e.target.reset(); rendre();
+        message('Catégorie ajoutée.');
+      });
+
+      // ----- Ajouter un lien (toujours dans une catégorie existante) -----
+      $('form-lien').addEventListener('submit', function (e) {
+        e.preventDefault();
+        var cat = cats[$('lien-cat').value];
+        if (!cat) { message('Crée d\'abord une catégorie.'); return; }
+        var url = $('lien-url').value.trim();
+        if (!/^https?:\/\//i.test(url)) { message('L\'URL doit commencer par http(s)://'); return; }
+        cat.links.push({
+          name: $('lien-nom').value.trim(),
+          url: url,
+          icon: iconeData || $('lien-icone').value.trim()
+        });
+        sauver();
+        var garde = $('lien-cat').value;
+        e.target.reset(); viderFichier();
+        $('lien-cat').value = garde;
+        rendre(); message('Lien ajouté à « ' + cat.name + ' ».');
+      });
+
+      // ----- Export -----
+      $('btn-copier').onclick = function () {
+        navigator.clipboard.writeText($('export').value).then(
+          function () { message('Copié dans le presse-papiers.'); },
+          function () { $('export').select(); message('Sélectionné : fais Ctrl+C.'); }
+        );
+      };
+      $('btn-telecharger').onclick = function () {
+        var blob = new Blob([texteExport()], { type: 'text/javascript' });
+        var a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = modeJson ? 'data.json' : 'data.js';
+        a.click(); URL.revokeObjectURL(a.href);
+      };
+      $('btn-json').onclick = function () {
+        modeJson = !modeJson;
+        $('btn-json').textContent = modeJson ? 'Afficher en data.js' : 'Afficher en JSON';
+        rendre();
+      };
+      $('btn-reset').onclick = function () {
+        if (confirm('Effacer toutes les modifications et recharger data.js ?')) {
+          localStorage.removeItem(CLE);
+          cats = copie(CATEGORIES);
+          rendre(); message('Données réinitialisées.');
+        }
+      };
+
+      rendre();
+    })();
+  </script>
+</body>
+</html>
