@@ -12,65 +12,149 @@
 */
 const CATEGORIES = [
   {
-    name: "Code & Versioning",
+    name: "Inspiration Frontend",
     span: 2,
     links: [
-      { name: "GitHub", url: "https://github.com", icon: "" },
-      { name: "GitLab", url: "https://gitlab.com", icon: "" },
-      { name: "VS Code", url: "https://code.visualstudio.com", icon: "" },
+      { name: "Awwwards", url: "https://www.awwwards.com", icon: "" },
+      { name: "60fps", url: "https://60fps.design/", icon: "" },
+      { name: "Cosmos", url: "https://www.cosmos.so/", icon: "" },
+      { name: "Curated Design", url: "https://www.curated.design/", icon: "" },
+      { name: "Mobbin", url: "https://mobbin.com/", icon: "" },
+      { name: "Pinterest", url: "https://pinterest.com/", icon: "" },
+      { name: "Refero", url: "https://refero.design", icon: "" },
+      { name: "One Page Love", url: "https://onepagelove.com", icon: "" },
+      { name: "Typewolf", url: "https://www.typewolf.com", icon: "" },
+      { name: "Savee", url: "https://savee.it", icon: "" }
+    ]
+  },
+  {
+    name: "IA pour le code",
+    span: 2,
+    links: [
+      { name: "Manus", url: "https://manus.im", icon: "" },
+      { name: "Antigravity", url: "https://antigravity.google", icon: "" },
+      { name: "Groq Build", url: "https://console.groq.com", icon: "" },
+      { name: "OpenCode", url: "https://opencode.ai", icon: "" },
+      { name: "Gemini CLI", url: "https://github.com/google-gemini/gemini-cli", icon: "https://www.google.com/s2/favicons?domain=gemini.google.com&sz=32" },
+      { name: "Codex", url: "https://openai.com/codex", icon: "" },
+      { name: "Claude Desktop", url: "https://claude.ai/download", icon: "" },
+      { name: "skills.sh", url: "https://skills.sh", icon: "" },
+      { name: "Stitch", url: "https://stitch.withgoogle.com", icon: "" },
+      { name: "Goose", url: "https://block.github.io/goose", icon: "" },
+      { name: "Replit Agent", url: "https://replit.com", icon: "" },
+      { name: "AI Hero", url: "https://www.aihero.dev/", icon: "" }
+    ]
+  },
+  {
+    name: "Composants UI",
+    span: 2,
+    links: [
+      { name: "21st.dev", url: "https://21st.dev", icon: "" },
+      { name: "React Bits", url: "https://reactbits.dev", icon: "" },
+      { name: "Animate.style", url: "https://animate.style", icon: "" },
+      { name: "Skiper UI", url: "https://skiper-ui.com/components", icon: "" },
+      { name: "OriginKit", url: "https://www.originkit.dev/sections", icon: "" },
+      { name: "Movin", url: "https://movin.design/components/", icon: "" },
+      { name: "Aceternity UI", url: "https://ui.aceternity.com/components", icon: "" },
+      { name: "Kobra", url: "https://kobra.systems/components/", icon: "" },
+      { name: "Origin UI", url: "https://originui.com", icon: "" },
+      { name: "Motion", url: "https://motion.dev", icon: "" }
+    ]
+  },
+  {
+    name: "Outils Web",
+    span: 2,
+    links: [
+      { name: "SecureList", url: "https://securelist.euloge.me/", icon: "" },
+      { name: "ShaderGradient", url: "https://shadergradient.co", icon: "" },
+      { name: "NewZone Tools", url: "https://tools.newzone.top/", icon: "" },
+      { name: "Cobalt", url: "https://cobalt.tools/", icon: "" },
+      { name: "MCP Market", url: "https://mcpmarket.com/tools", icon: "" },
+      { name: "IT-Tools", url: "https://it-tools.tech", icon: "" },
+      { name: "DevToys", url: "https://devtoys.app", icon: "" },
       { name: "Regex101", url: "https://regex101.com", icon: "" },
-      { name: "MDN Web Docs", url: "https://developer.mozilla.org", icon: "" },
-      { name: "Can I use", url: "https://caniuse.com", icon: "" }
+      { name: "remove.bg", url: "https://www.remove.bg", icon: "" }
     ]
   },
   {
-    name: "Design",
+    name: "Utilitaires Desktop",
     span: 1,
     links: [
-      { name: "Figma", url: "https://www.figma.com", icon: "" },
-      { name: "Coolors", url: "https://coolors.co", icon: "" },
-      { name: "Excalidraw", url: "https://excalidraw.com", icon: "" },
-      { name: "Lucide", url: "https://lucide.dev", icon: "" }
+      { name: "Raycast", url: "https://www.raycast.com", icon: "" },
+      { name: "LocalSend", url: "https://localsend.org", icon: "" },
+      { name: "Rectangle", url: "https://rectangleapp.com", icon: "" },
+      { name: "TablePlus", url: "https://tableplus.com", icon: "" }
     ]
   },
   {
-    name: "Réseaux",
+    name: "Polices",
     span: 1,
     links: [
-      { name: "Wireshark", url: "https://www.wireshark.org", icon: "" },
-      { name: "Subnet Calc", url: "https://www.subnet-calculator.com", icon: "" },
-      { name: "Cloudflare", url: "https://www.cloudflare.com", icon: "" },
-      { name: "DNS Checker", url: "https://dnschecker.org", icon: "" }
+      { name: "Google Fonts", url: "https://fonts.google.com", icon: "" },
+      { name: "Best Free Fonts", url: "https://bestfreefonts.com/", icon: "" },
+      { name: "Fonts In Use", url: "https://fontsinuse.com/", icon: "" },
+      { name: "Fontshare", url: "https://www.fontshare.com/", icon: "" },
+      { name: "Free Faces", url: "https://www.freefaces.gallery/", icon: "" },
+      { name: "UNCUT", url: "https://uncut.wtf/", icon: "" }
     ]
   },
   {
-    name: "IA",
-    span: 2,
+    name: "Recherche",
+    span: 1,
     links: [
-      { name: "Claude", url: "https://claude.ai", icon: "" },
+      { name: "Gemini", url: "https://gemini.google.com", icon: "" },
+      { name: "NotebookLM", url: "https://notebooklm.google.com", icon: "" },
+      { name: "Perplexity", url: "https://www.perplexity.ai", icon: "" }
+    ]
+  },
+  {
+    name: "Programmes Développeur",
+    span: 1,
+    links: [
+      { name: "NVIDIA Developer", url: "https://developer.nvidia.com", icon: "" },
+      { name: "AMD Developer", url: "https://www.amd.com/en/developer.html", icon: "" },
+      { name: "GitHub Student Pack", url: "https://education.github.com/pack", icon: "" },
+      { name: "Gemini Étudiant", url: "https://gemini.google/students/", icon: "" }
+    ]
+  },
+  {
+    name: "Bases de données & Infra",
+    span: 1,
+    links: [
+      { name: "Supabase", url: "https://supabase.com", icon: "" },
+      { name: "PostgreSQL", url: "https://www.postgresql.org", icon: "" },
+      { name: "Cloudflare", url: "https://www.cloudflare.com", icon: "" }
+    ]
+  },
+  {
+    name: "APIs LLM",
+    span: 1,
+    links: [
+      { name: "Mistral API", url: "https://console.mistral.ai", icon: "" },
+      { name: "Gemini API", url: "https://ai.google.dev", icon: "" },
+      { name: "OpenRouter", url: "https://openrouter.ai", icon: "" },
+      { name: "Workers AI", url: "https://developers.cloudflare.com/workers-ai/", icon: "https://www.google.com/s2/favicons?domain=cloudflare.com&sz=32" }
+    ]
+  },
+  {
+    name: "Modèles & IA",
+    span: 1,
+    links: [
       { name: "Hugging Face", url: "https://huggingface.co", icon: "" },
       { name: "Ollama", url: "https://ollama.com", icon: "" },
-      { name: "Papers with Code", url: "https://paperswithcode.com", icon: "" }
+      { name: "Kaggle", url: "https://www.kaggle.com", icon: "" },
+      { name: "Databricks", url: "https://www.databricks.com", icon: "" }
     ]
   },
   {
-    name: "Hébergement & Déploiement",
+    name: "Notes & Gestion de projet",
     span: 1,
     links: [
-      { name: "Vercel", url: "https://vercel.com", icon: "" },
-      { name: "Netlify", url: "https://www.netlify.com", icon: "" },
-      { name: "Render", url: "https://render.com", icon: "" },
-      { name: "Docker Hub", url: "https://hub.docker.com", icon: "" }
-    ]
-  },
-  {
-    name: "Utilitaires",
-    span: 1,
-    links: [
-      { name: "JSON Formatter", url: "https://jsonformatter.org", icon: "J" },
-      { name: "Base64", url: "https://www.base64decode.org", icon: "B" },
-      { name: "TinyPNG", url: "https://tinypng.com", icon: "" },
-      { name: "Crontab Guru", url: "https://crontab.guru", icon: "" }
+      { name: "Notion", url: "https://www.notion.so", icon: "" },
+      { name: "Linear", url: "https://linear.app", icon: "" },
+      { name: "Obsidian", url: "https://obsidian.md", icon: "" },
+      { name: "Jira", url: "https://www.atlassian.com/software/jira", icon: "" },
+      { name: "Atlassian", url: "https://www.atlassian.com", icon: "" }
     ]
   }
 ];
